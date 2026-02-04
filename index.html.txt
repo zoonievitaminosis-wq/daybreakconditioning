@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DAYBREAK CONDITIONING | 東京23区 出張コンディショニング</title>
+    <meta name="description" content="【東京23区・出張費込】理学療法士歴16年の女性セラピストによる出張コンディショニング。早朝6時から深夜22時まで対応。多忙な経営者のための1日2名限定サービス。">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Shippori+Mincho:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome (for Icons - acting as NO SVG alternative) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Chosen Palette: Daybreak Theme -->
+    <!-- Primary Background: Warm Neutrals & White (#f8fafc) -->
+    <!-- Accent/Brand: Deep Navy (#0f172a) for 'Night/Seriousness' -> Gold (#d97706) for 'Dawn/Value' -->
+    <!-- Text: Slate (#334155) -->
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        daybreak: {
+                            dark: '#0f172a', // Midnight
+                            navy: '#1e293b',
+                            gold: '#d97706', // Sunrise
+                            light: '#f8fafc', // Morning
+                            gray: '#cbd5e1'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Noto Sans JP"', 'sans-serif'],
+                        serif: ['"Shippori Mincho"', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #f8fafc;
+            color: #334155;
+            scroll-behavior: smooth;
+        }
+        
+        .serif-font {
+            font-family: 'Shippori Mincho', serif;
+        }
+
+        /* Chart Container Styling - MANDATORY */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (max-width: 640px) {
+            .chart-container {
+                height: 300px;
+            }
+        }
+
+        /* Gradient Animation for Hero */
+        .dawn-gradient {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #451a03 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .dawn-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at top right, rgba(217, 119, 6, 0.3), transparent 60%);
+            pointer-events: none;
+        }
+
+        .card-shadow {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+        }
+        
+        /* Custom Scrollbar for clean look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+
+    <!-- Application Structure Plan: 
+         1. Hero: Emotional connection (Night to Daybreak concept).
+         2. Symptom Interaction: User self-selects pain points -> triggers "Professional Insight".
+         3. Visualization: Data-driven proof of value (Chart.js Radar) showing Before/After.
+         4. Service Details: Tabbed/Accordion view for Menu, Flow, and Area (Organize goal).
+         5. Trust/Profile: Human element (text-heavy but styled).
+         6. Action: Booking Simulation.
+         Why: Breaks down the long LP text into an interactive "Diagnosis -> Prescription" flow.
+    -->
+    
+    <!-- Visualization & Content Choices:
+         - Radar Chart: To visualize "Conditioning Balance" (Mobility, Recovery, etc.) changing from "Fatigue" to "Daybreak".
+         - Interactive Cards: To handle the "Symptom" list engagingly.
+         - Flow Steps: Vertical timeline for clarity.
+         - Icons: FontAwesome (No SVG).
+    -->
+    
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 bg-white/90 backdrop-blur-md border-b border-gray-100 transition-all duration-300" id="navbar">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex-shrink-0 flex items-center gap-2">
+                    <div class="w-8 h-8 bg-daybreak-dark rounded-full flex items-center justify-center text-daybreak-gold">
+                        <i class="fa-solid fa-sun"></i>
+                    </div>
+                    <span class="font-bold text-lg tracking-wider text-daybreak-dark">DAYBREAK</span>
+                </div>
+                <div class="hidden md:flex space-x-8 text-sm font-medium text-slate-600">
+                    <a href="#diagnosis" class="hover:text-daybreak-gold transition-colors">お悩み</a>
+                    <a href="#value" class="hover:text-daybreak-gold transition-colors">提供価値</a>
+                    <a href="#menu" class="hover:text-daybreak-gold transition-colors">メニュー</a>
+                    <a href="#profile" class="hover:text-daybreak-gold transition-colors">プロフィール</a>
+                </div>
+                <div>
+                    <a href="#reservation" class="bg-daybreak-dark text-white px-5 py-2 rounded-full text-sm font-medium hover:bg-slate-800 transition-colors shadow-lg shadow-blue-900/20">
+                        予約する
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 1. Hero Section -->
+    <header class="dawn-gradient min-h-[90vh] flex items-center justify-center pt-16 text-white px-4 relative">
+        <div class="dawn-overlay"></div>
+        <div class="max-w-4xl mx-auto text-center relative z-10 animate-fade-in-up">
+            <p class="text-daybreak-gold font-medium tracking-[0.2em] mb-4 uppercase text-sm md:text-base">
+                Professional Conditioning Service
+            </p>
+            <h1 class="serif-font text-4xl md:text-6xl lg:text-7xl font-bold leading-tight mb-8 drop-shadow-lg">
+                経営者のための、<br>
+                思考と身体を整える<br>
+                <span class="text-daybreak-gold">「120分」</span>
+            </h1>
+            <p class="text-slate-300 text-lg md:text-xl mb-10 max-w-2xl mx-auto leading-relaxed font-light">
+                理学療法士による、東京23区・出張コンディショニング。<br>
+                早朝6時から深夜22時まで。1日2名様限定。<br>
+                あなたの「ベストパフォーマンス」を取り戻すために。
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <a href="#reservation" class="w-full sm:w-auto bg-white text-daybreak-dark px-8 py-4 rounded-md font-bold text-lg hover:bg-daybreak-gold hover:text-white transition-all duration-300 shadow-xl text-center min-w-[200px]">
+                    空き状況を確認
+                </a>
+                <a href="#reservation" class="w-full sm:w-auto border border-white/30 bg-white/10 backdrop-blur-sm text-white px-8 py-4 rounded-md font-medium text-lg hover:bg-white/20 transition-all duration-300 text-center min-w-[200px]">
+                    LINEで相談
+                </a>
+            </div>
+        </div>
+        
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce text-slate-400">
+            <i class="fa-solid fa-chevron-down"></i>
+        </div>
+    </header>
+
+    <!-- Main Content Wrapper -->
+    <main class="flex-grow">
+
+        <!-- 2. Interactive Diagnosis (Pain Points) -->
+        <section id="diagnosis" class="py-20 bg-white">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6">
+                <div class="text-center mb-16">
+                    <span class="text-daybreak-gold font-bold tracking-widest text-xs uppercase mb-2 block">Current Status</span>
+                    <h2 class="serif-font text-3xl md:text-4xl font-bold text-daybreak-dark mb-6">
+                        多忙な日々の中、<br class="md:hidden">身体のサインを見逃していませんか？
+                    </h2>
+                    <p class="text-slate-500 max-w-2xl mx-auto">
+                        以下の項目から、現在のお悩みをタップしてください。<br>
+                        理学療法士の視点から、その原因とアプローチを分析します。
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+                    <!-- Symptom Selectors -->
+                    <div class="space-y-4">
+                        <button class="symptom-btn w-full text-left p-5 rounded-lg border border-slate-200 hover:border-daybreak-gold hover:shadow-md transition-all duration-200 group bg-slate-50 active-symptom" onclick="selectSymptom(0)">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-10 h-10 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center group-hover:bg-daybreak-gold group-hover:text-white transition-colors">
+                                        <i class="fa-solid fa-user-clock"></i>
+                                    </div>
+                                    <span class="font-bold text-slate-700">首・肩・腰が常に重い</span>
+                                </div>
+                                <i class="fa-solid fa-chevron-right text-slate-300 group-hover:text-daybreak-gold"></i>
+                            </div>
+                        </button>
+                        
+                        <button class="symptom-btn w-full text-left p-5 rounded-lg border border-slate-200 hover:border-daybreak-gold hover:shadow-md transition-all duration-200 group bg-white" onclick="selectSymptom(1)">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-10 h-10 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center group-hover:bg-daybreak-gold group-hover:text-white transition-colors">
+                                        <i class="fa-solid fa-battery-quarter"></i>
+                                    </div>
+                                    <span class="font-bold text-slate-700">疲労・筋肉痛が抜けない</span>
+                                </div>
+                                <i class="fa-solid fa-chevron-right text-slate-300 group-hover:text-daybreak-gold"></i>
+                            </div>
+                        </button>
+
+                        <button class="symptom-btn w-full text-left p-5 rounded-lg border border-slate-200 hover:border-daybreak-gold hover:shadow-md transition-all duration-200 group bg-white" onclick="selectSymptom(2)">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-10 h-10 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center group-hover:bg-daybreak-gold group-hover:text-white transition-colors">
+                                        <i class="fa-solid fa-rotate-left"></i>
+                                    </div>
+                                    <span class="font-bold text-slate-700">マッサージ効果が続かない</span>
+                                </div>
+                                <i class="fa-solid fa-chevron-right text-slate-300 group-hover:text-daybreak-gold"></i>
+                            </div>
+                        </button>
+
+                        <button class="symptom-btn w-full text-left p-5 rounded-lg border border-slate-200 hover:border-daybreak-gold hover:shadow-md transition-all duration-200 group bg-white" onclick="selectSymptom(3)">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-10 h-10 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center group-hover:bg-daybreak-gold group-hover:text-white transition-colors">
+                                        <i class="fa-solid fa-suitcase"></i>
+                                    </div>
+                                    <span class="font-bold text-slate-700">治療院に通う時間がない</span>
+                                </div>
+                                <i class="fa-solid fa-chevron-right text-slate-300 group-hover:text-daybreak-gold"></i>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- Dynamic Analysis Panel -->
+                    <div class="bg-daybreak-dark text-white p-8 rounded-xl shadow-2xl relative overflow-hidden min-h-[400px] flex flex-col justify-center">
+                        <div class="absolute top-0 right-0 p-4 opacity-10">
+                            <i class="fa-solid fa-user-doctor text-9xl"></i>
+                        </div>
+                        
+                        <div id="analysis-content" class="relative z-10 transition-opacity duration-300">
+                            <!-- Content injected by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Visualizing Value (Chart.js) -->
+        <section id="value" class="py-20 bg-slate-50">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <span class="text-daybreak-gold font-bold tracking-widest text-xs uppercase mb-2 block">Our Value</span>
+                        <h2 class="serif-font text-3xl md:text-4xl font-bold text-daybreak-dark mb-6">
+                            「整体」以上の価値を。<br>
+                            データで見る変化。
+                        </h2>
+                        <p class="text-slate-600 mb-6 leading-relaxed">
+                            理学療法士としての16年の経験に基づき、解剖学・運動学の視点から根本原因にアプローチします。
+                            単なるリラクゼーションではなく、翌朝の目覚めと日中のパフォーマンスを最大化させる「コンディショニング」です。
+                        </p>
+                        
+                        <div class="space-y-6 mt-8">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-lg bg-white shadow-md flex items-center justify-center text-daybreak-gold shrink-0">
+                                    <i class="fa-solid fa-stethoscope text-xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-lg text-daybreak-dark">理学療法士による評価</h3>
+                                    <p class="text-sm text-slate-500 mt-1">なぜ痛みが出るのか？16年の臨床経験を持つ国家資格者が、あなたの身体の「今」を医学的に評価します。</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-lg bg-white shadow-md flex items-center justify-center text-daybreak-gold shrink-0">
+                                    <i class="fa-solid fa-feather text-xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-lg text-daybreak-dark">「身体が軽い」実感</h3>
+                                    <p class="text-sm text-slate-500 mt-1">深層筋や関節へのアプローチで、施術直後だけでなく、翌日のパフォーマンス向上を目指します。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chart Section -->
+                    <div class="bg-white p-6 rounded-2xl shadow-xl card-shadow">
+                        <div class="text-center mb-4">
+                            <h3 class="font-bold text-slate-700">コンディショニング・シミュレーション</h3>
+                            <p class="text-xs text-slate-400">※施術による身体機能の変化イメージ</p>
+                        </div>
+                        
+                        <!-- Toggle -->
+                        <div class="flex justify-center mb-6">
+                            <div class="bg-slate-100 p-1 rounded-lg inline-flex">
+                                <button onclick="updateChart('before')" id="btn-before" class="px-4 py-2 rounded-md text-sm font-medium transition-all bg-white shadow-sm text-slate-700">
+                                    施術前 (Before)
+                                </button>
+                                <button onclick="updateChart('after')" id="btn-after" class="px-4 py-2 rounded-md text-sm font-medium transition-all text-slate-500 hover:text-slate-700">
+                                    施術後 (After)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Chart Container -->
+                        <div class="chart-container">
+                            <canvas id="valueRadarChart"></canvas>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <p id="chart-desc" class="text-sm font-medium text-daybreak-gold">
+                                慢性的な疲労と可動域制限が見られます。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Reasons & Menu -->
+        <section id="menu" class="py-20 bg-daybreak-dark text-white relative overflow-hidden">
+            <!-- Background Decoration -->
+            <div class="absolute top-0 left-0 w-full h-full overflow-hidden opacity-20 pointer-events-none">
+                <div class="absolute -top-20 -left-20 w-96 h-96 bg-daybreak-gold rounded-full blur-[100px]"></div>
+                <div class="absolute bottom-0 right-0 w-80 h-80 bg-blue-500 rounded-full blur-[100px]"></div>
+            </div>
+
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
+                <!-- Reasons Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20 text-center">
+                    <div class="bg-white/5 backdrop-blur-sm p-8 rounded-xl border border-white/10 hover:border-daybreak-gold/50 transition-colors">
+                        <i class="fa-regular fa-clock text-4xl text-daybreak-gold mb-4"></i>
+                        <h3 class="text-lg font-bold mb-2">1. 理学療法士だから
+「根本」から整える</h3>
+                        <p class="text-sm text-slate-300">単なるリラクゼーションではありません。16年の臨床経験を持つ理学療法士が、医学的知識に基づき筋肉・関節の動きへアプローチ。スポーツのパフォーマンス向上や、慢性的な痛みの原因追求まで対応します。</p>
+                    </div>
+                    <div class="bg-white/5 backdrop-blur-sm p-8 rounded-xl border border-white/10 hover:border-daybreak-gold/50 transition-colors">
+                        <i class="fa-solid fa-map-location-dot text-4xl text-daybreak-gold mb-4"></i>
+                        <h3 class="text-lg font-bold mb-2">2. 時間も場所も。早朝6時から東京23区全域対応</h3>
+                        <p class="text-sm text-slate-300">ご自宅、ホテル、オフィスなど、ご指定の場所へ伺います。早朝6時から対応可能なため、ゴルフ前や出社前の時間を有効活用できます。移動時間ゼロ、施術後はすぐに休息・業務へ移行可能です。</p>
+                    </div>
+                    <div class="bg-white/5 backdrop-blur-sm p-8 rounded-xl border border-white/10 hover:border-daybreak-gold/50 transition-colors">
+                        <i class="fa-solid fa-shield-halved text-4xl text-daybreak-gold mb-4"></i>
+                        <h3 class="text-lg font-bold mb-2">3. スポーツ復帰サポート</h3>
+                        <p class="text-sm text-slate-300">ゴルフやランニングなどのスポーツ愛好家特化。早朝ケアで可動域を広げ、その日のパフォーマンスを最大化。「身体が軽い！」状態で1日をスタートさせます。</p>
+                    </div>
+                </div>
+
+                <!-- Menu Cards -->
+                <div class="text-center mb-12">
+                    <h2 class="serif-font text-3xl md:text-4xl font-bold mb-4">Menu & Price</h2>
+                    <p class="text-slate-400">23区内出張・交通費を含んだ総額表示です</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                    <!-- Standard Plan -->
+                    <div class="bg-gradient-to-b from-daybreak-gold to-orange-700 p-1 rounded-2xl transform scale-105 shadow-2xl relative">
+                        <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-white text-daybreak-gold px-4 py-1 rounded-full text-xs font-bold tracking-widest shadow-md">
+                            RECOMMENDED
+                        </div>
+                        <div class="bg-daybreak-navy h-full rounded-xl p-8 flex flex-col items-center text-center">
+                            <h3 class="text-xl font-bold text-white mb-2">全身コンディショニング</h3>
+                            <div class="text-4xl font-serif font-bold text-daybreak-gold mb-2">120<span class="text-xl text-slate-300 ml-1">min</span></div>
+                            <div class="text-2xl font-bold text-white mb-6">¥25,000<span class="text-xs font-normal text-slate-400 block mt-1">(税込)</span></div>
+                            
+                            <ul class="text-left text-slate-300 space-y-3 mb-8 w-full border-t border-white/10 pt-6">
+                                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-daybreak-gold"></i> 全身の詳細医学的評価</li>
+                                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-daybreak-gold"></i> 深層筋リリース＆ストレッチ</li>
+                                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-daybreak-gold"></i> 関節可動域訓練</li>
+                                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-daybreak-gold"></i> 頭から足先まで徹底アプローチ</li>
+                            </ul>
+                            
+                            <a href="#reservation" class="mt-auto w-full bg-daybreak-gold hover:bg-white hover:text-daybreak-gold text-white font-bold py-3 rounded-lg transition-all duration-300">
+                                このコースで予約する
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Trial Plan -->
+                    <div class="bg-white/10 p-1 rounded-2xl border border-white/10 hover:border-white/30 transition-all">
+                        <div class="bg-transparent h-full rounded-xl p-8 flex flex-col items-center text-center">
+                            <h3 class="text-xl font-bold text-white mb-2">初回限定トライアル</h3>
+                            <div class="text-4xl font-serif font-bold text-white mb-2">90<span class="text-xl text-slate-400 ml-1">min</span></div>
+                            <div class="text-2xl font-bold text-white mb-6">¥15,000<span class="text-xs font-normal text-slate-400 block mt-1">(税込)</span></div>
+                            
+                            <ul class="text-left text-slate-300 space-y-3 mb-8 w-full border-t border-white/10 pt-6">
+                                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-slate-400"></i> カウンセリング＆評価</li>
+                                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-slate-400"></i> 主要部位の集中施術</li>
+                                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-slate-400"></i> 相性確認に最適</li>
+                            </ul>
+                            
+                            <a href="#reservation" class="mt-auto w-full bg-transparent border border-white text-white hover:bg-white hover:text-daybreak-dark font-bold py-3 rounded-lg transition-all duration-300">
+                                初回お試し予約
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Profile & Flow (Split Layout) -->
+        <section id="profile" class="py-20 bg-white">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+                    
+                    <!-- Profile Column -->
+                    <div>
+                        <span class="text-daybreak-gold font-bold tracking-widest text-xs uppercase mb-2 block">Therapist Profile</span>
+                        <h2 class="serif-font text-3xl font-bold text-daybreak-dark mb-6">
+                            国家資格者の責任と、<br>心地よい距離感。
+                        </h2>
+                        
+                        <!-- Abstract Profile Visual (No Face) -->
+                        <div class="bg-slate-100 h-64 w-full rounded-xl mb-6 relative overflow-hidden flex items-center justify-center">
+                             <div class="text-slate-300 text-center">
+                                <i class="fa-solid fa-user-nurse text-6xl mb-2"></i>
+                                <p class="text-sm">Physical Therapist <br> 16 Years Experience</p>
+                             </div>
+                             <!-- Decorative elements -->
+                             <div class="absolute bottom-4 right-4 bg-white px-4 py-2 rounded shadow text-sm font-bold text-daybreak-dark">
+                                 <i class="fa-solid fa-certificate text-daybreak-gold mr-2"></i>理学療法士免許
+                             </div>
+                        </div>
+
+                        <div class="prose prose-slate text-slate-600">
+                            <p class="mb-4">
+                                **DAYBREAK CONDITIONING 代表**<br>
+                                理学療法士（Physical Therapist）<br>
+                                歴16年 / 女性セラピスト
+                            </p>
+                            <p class="mb-4">
+                                病院・クリニック等で16年間勤務し、延べ数万人の身体に触れてきました。
+                                急性期のリハビリから慢性疼痛まで幅広く担当した経験を活かし、
+                                「病院に行くほどではないが、パフォーマンスを上げたい」という経営者様の声に応えます。
+                            </p>
+                            <p class="italic border-l-4 border-daybreak-gold pl-4 py-2 bg-amber-50 rounded-r">
+                                「施術中は静かに休みたい」「会話でリフレッシュしたい」。
+                                その日の気分に合わせて、最適な空間作りを心がけています。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Flow Column -->
+                    <div>
+                        <span class="text-daybreak-gold font-bold tracking-widest text-xs uppercase mb-2 block">Process Flow</span>
+                        <h2 class="serif-font text-3xl font-bold text-daybreak-dark mb-8">ご利用の流れ</h2>
+
+                        <div class="relative pl-8 border-l-2 border-slate-200 space-y-10">
+                            <!-- Steps -->
+                            <div class="relative group">
+                                <div class="absolute -left-[41px] top-0 w-6 h-6 rounded-full bg-daybreak-dark text-white text-xs flex items-center justify-center font-bold ring-4 ring-white group-hover:bg-daybreak-gold transition-colors">1</div>
+                                <h3 class="font-bold text-lg text-daybreak-dark">ご予約</h3>
+                                <p class="text-slate-500 text-sm mt-1">フォームまたはLINEより、日時・場所（自宅/オフィス/ホテル）をお知らせください。</p>
+                            </div>
+
+                            <div class="relative group">
+                                <div class="absolute -left-[41px] top-0 w-6 h-6 rounded-full bg-slate-300 text-white text-xs flex items-center justify-center font-bold ring-4 ring-white group-hover:bg-daybreak-gold transition-colors">2</div>
+                                <h3 class="font-bold text-lg text-daybreak-dark">出張・訪問</h3>
+                                <p class="text-slate-500 text-sm mt-1">ご指定の場所へ伺います。畳2畳分ほどのスペースがあれば施術可能です。</p>
+                            </div>
+
+                            <div class="relative group">
+                                <div class="absolute -left-[41px] top-0 w-6 h-6 rounded-full bg-slate-300 text-white text-xs flex items-center justify-center font-bold ring-4 ring-white group-hover:bg-daybreak-gold transition-colors">3</div>
+                                <h3 class="font-bold text-lg text-daybreak-dark">評価・施術</h3>
+                                <p class="text-slate-500 text-sm mt-1">お着替え後、医学的視点で評価し、オーダーメイドのコンディショニングを行います。</p>
+                            </div>
+
+                            <div class="relative group">
+                                <div class="absolute -left-[41px] top-0 w-6 h-6 rounded-full bg-slate-300 text-white text-xs flex items-center justify-center font-bold ring-4 ring-white group-hover:bg-daybreak-gold transition-colors">4</div>
+                                <h3 class="font-bold text-lg text-daybreak-dark">セルフケア提案・終了</h3>
+                                <p class="text-slate-500 text-sm mt-1">必要に応じて簡単なストレッチをお伝えします。お会計は現金または振込で。</p>
+                            </div>
+                        </div>
+
+                        <!-- FAQ Accordion (Mini) -->
+                        <div class="mt-12 pt-12 border-t border-slate-100">
+                            <h3 class="font-bold text-lg mb-4 text-daybreak-dark">よくあるご質問</h3>
+                            <div class="space-y-2">
+                                <details class="group bg-slate-50 rounded-lg p-3 cursor-pointer">
+                                    <summary class="font-medium text-slate-700 flex justify-between items-center list-none">
+                                        ホテルへの出張は可能ですか？
+                                        <i class="fa-solid fa-chevron-down text-xs transition-transform group-open:rotate-180"></i>
+                                    </summary>
+                                    <p class="text-sm text-slate-500 mt-2 pl-2">はい、可能です。ご宿泊先のホテルが外部者の入室を許可しているか、事前にご確認をお願いいたします。</p>
+                                </details>
+                                <details class="group bg-slate-50 rounded-lg p-3 cursor-pointer">
+                                    <summary class="font-medium text-slate-700 flex justify-between items-center list-none">
+                                        強いマッサージが苦手なのですが…
+                                        <i class="fa-solid fa-chevron-down text-xs transition-transform group-open:rotate-180"></i>
+                                    </summary>
+                                    <p class="text-sm text-slate-500 mt-2 pl-2">理学療法士として構造に基づいたアプローチを行うため、力任せに押すような施術はいたしません。都度確認しながら進めます。</p>
+                                </details>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Reservation CTA -->
+        <section id="reservation" class="bg-slate-50 py-20">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6">
+                <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-100">
+                    <div class="bg-daybreak-dark p-6 text-center text-white">
+                        <h2 class="serif-font text-2xl md:text-3xl font-bold mb-2">Reservation</h2>
+                        <p class="text-slate-300 text-sm">まずは「90分トライアル」で、身体が整う感覚をご体感ください。</p>
+                    </div>
+                    
+                    <div class="p-8">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                            <a href="#" class="flex flex-col items-center justify-center p-6 border-2 border-green-500 bg-green-50 rounded-xl hover:bg-green-100 transition-colors group text-center">
+                                <i class="fa-brands fa-line text-4xl text-green-600 mb-2 group-hover:scale-110 transition-transform"></i>
+                                <span class="font-bold text-green-800">LINEで相談・予約</span>
+                                <span class="text-xs text-green-600 mt-1">空き状況を気軽に確認</span>
+                            </a>
+                            <a href="#" class="flex flex-col items-center justify-center p-6 border-2 border-daybreak-dark bg-slate-50 rounded-xl hover:bg-slate-100 transition-colors group text-center">
+                                <i class="fa-regular fa-envelope text-4xl text-daybreak-dark mb-2 group-hover:scale-110 transition-transform"></i>
+                                <span class="font-bold text-daybreak-dark">Webフォーム予約</span>
+                                <span class="text-xs text-slate-600 mt-1">24時間受付中</span>
+                            </a>
+                        </div>
+
+                        <div class="bg-slate-50 p-6 rounded-lg border border-slate-200">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="font-bold text-slate-700 text-sm"><i class="fa-regular fa-copy mr-2"></i>予約用テンプレート</h3>
+                                <button onclick="copyTemplate()" class="text-xs bg-white border border-slate-300 px-2 py-1 rounded hover:bg-slate-100 text-slate-600 transition-colors">
+                                    コピーする
+                                </button>
+                            </div>
+                            <textarea id="booking-template" class="w-full h-48 bg-white border-slate-200 text-sm text-slate-600 p-3 rounded font-mono resize-none focus:ring-2 focus:ring-daybreak-gold focus:outline-none" readonly>【希望コース】（例：初回90分 / 120分）
+【希望日時】
+第1希望：○月○日 ○○:○○〜
+第2希望：○月○日 ○○:○○〜
+第3希望：○月○日 ○○:○○〜
+【場所】（例：自宅 / ○○区オフィス / ホテル）
+【症状・悩み】（例：肩こりがひどい、腰痛）
+【その他】（会話は少なめ希望、等あれば）</textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-daybreak-dark text-slate-400 py-12 border-t border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 text-center">
+            <div class="flex justify-center items-center gap-2 mb-6 text-white">
+                <i class="fa-solid fa-sun text-daybreak-gold"></i>
+                <span class="font-bold text-xl tracking-widest">DAYBREAK CONDITIONING</span>
+            </div>
+            
+            <p class="text-xs mb-8 max-w-2xl mx-auto leading-relaxed">
+                ※当サービスは理学療法士の資格保持者が行いますが、医療保険適用の治療行為ではありません。<br>
+                ※診断や治療が必要な場合は医療機関の受診をお勧めします。<br>
+                ※風俗的サービスや気功・占い等の勧誘は一切ございません。
+            </p>
+
+            <div class="text-xs text-slate-500">
+                &copy; DAYBREAK CONDITIONING. All Rights Reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- 1. State Management ---
+        const appState = {
+            currentSymptomIndex: 0,
+            chartState: 'before', // 'before' or 'after'
+            chartInstance: null
+        };
+
+        // --- 2. Data Definition ---
+        
+        // Diagnosis Content (Linked to Symptoms)
+        const diagnoses = [
+            {
+                title: "首・肩・腰の慢性的な重さ",
+                icon: "fa-user-clock",
+                analysis: "デスクワークや移動中の固定姿勢により、深層筋（インナーマッスル）が硬直し、血流が阻害されています。単なるマッサージでは届かない深部へのアプローチが必要です。",
+                approach: "頸椎・胸椎のモビライゼーションを行い、自律神経の緊張を緩和させます。",
+                chartDataBefore: [40, 30, 40, 50, 30], // ROM, Pain(inv), Posture, Sleep, Recovery
+                chartDataAfter: [85, 80, 75, 90, 85]
+            },
+            {
+                title: "抜けない疲労・筋肉痛",
+                icon: "fa-battery-quarter",
+                analysis: "運動や活動による代謝産物が蓄積し、リカバリー機能が低下しています。睡眠の質が低下している可能性も高い状態です。",
+                approach: "筋膜リリースと静的ストレッチを組み合わせ、副交感神経を優位にして回復を促します。",
+                chartDataBefore: [60, 50, 50, 30, 20],
+                chartDataAfter: [90, 85, 80, 95, 90]
+            },
+            {
+                title: "マッサージ効果の持続性",
+                icon: "fa-rotate-left",
+                analysis: "「揉む」だけでは、筋肉の緊張を生み出している「姿勢」や「動作の癖」は治りません。根本原因が残っているため、すぐに戻ってしまいます。",
+                approach: "関節のアライメント（配列）を整え、負担のかからない姿勢指導まで行います。",
+                chartDataBefore: [50, 40, 30, 50, 40],
+                chartDataAfter: [80, 85, 90, 80, 85]
+            },
+            {
+                title: "時間がない・移動が惜しい",
+                icon: "fa-suitcase",
+                analysis: "多忙な経営者にとって、通院時間は大きなコストです。ケアを後回しにすることで、生産性が低下する悪循環に陥っています。",
+                approach: "早朝・深夜・出張対応により、あなたの生活リズムを崩さずに「隙間時間」を「回復時間」に変えます。",
+                chartDataBefore: [30, 30, 40, 40, 30], // Specifically low on recovery due to time
+                chartDataAfter: [90, 90, 80, 90, 95]
+            }
+        ];
+
+        // --- 3. Interaction Logic ---
+
+        // Symptom Selection
+        function selectSymptom(index) {
+            appState.currentSymptomIndex = index;
+            
+            // Update UI buttons
+            document.querySelectorAll('.symptom-btn').forEach((btn, i) => {
+                if (i === index) {
+                    btn.classList.add('bg-slate-50', 'border-daybreak-gold');
+                    btn.classList.remove('bg-white', 'border-slate-200');
+                    btn.querySelector('.w-10').classList.add('bg-daybreak-gold', 'text-white');
+                    btn.querySelector('.w-10').classList.remove('bg-slate-200', 'text-slate-500');
+                } else {
+                    btn.classList.remove('bg-slate-50', 'border-daybreak-gold');
+                    btn.classList.add('bg-white', 'border-slate-200');
+                    btn.querySelector('.w-10').classList.remove('bg-daybreak-gold', 'text-white');
+                    btn.querySelector('.w-10').classList.add('bg-slate-200', 'text-slate-500');
+                }
+            });
+
+            // Update Analysis Panel with Animation
+            const panel = document.getElementById('analysis-content');
+            panel.style.opacity = '0';
+            
+            setTimeout(() => {
+                const data = diagnoses[index];
+                panel.innerHTML = `
+                    <div class="mb-4">
+                        <span class="text-daybreak-gold font-bold text-sm tracking-wider">PT'S ANALYSIS</span>
+                        <h3 class="text-2xl font-serif font-bold mt-1">${data.title}</h3>
+                    </div>
+                    <div class="space-y-4 text-slate-300 leading-relaxed">
+                        <p>${data.analysis}</p>
+                        <div class="bg-white/10 p-4 rounded-lg border-l-4 border-daybreak-gold">
+                            <p class="text-sm font-bold text-white mb-1"><i class="fa-solid fa-lightbulb text-daybreak-gold mr-2"></i>Daybreakのアプローチ</p>
+                            <p class="text-sm">${data.approach}</p>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-6 border-t border-white/10 flex justify-between items-center">
+                        <span class="text-xs text-slate-400">推奨：120分全身コース</span>
+                        <a href="#value" class="text-daybreak-gold text-sm font-bold hover:text-white transition-colors" onclick="smoothScroll('value')">
+                            変化をシミュレーション <i class="fa-solid fa-arrow-down ml-1"></i>
+                        </a>
+                    </div>
+                `;
+                panel.style.opacity = '1';
+
+                // Reset Chart to 'before' state for the new symptom
+                updateChart('before');
+            }, 300);
+        }
+
+        // Chart Update Logic
+        function updateChart(state) {
+            appState.chartState = state;
+            
+            // UI Button States
+            const btnBefore = document.getElementById('btn-before');
+            const btnAfter = document.getElementById('btn-after');
+            const desc = document.getElementById('chart-desc');
+
+            if (state === 'before') {
+                btnBefore.classList.add('bg-white', 'shadow-sm', 'text-slate-700');
+                btnBefore.classList.remove('text-slate-500');
+                btnAfter.classList.remove('bg-white', 'shadow-sm', 'text-slate-700');
+                btnAfter.classList.add('text-slate-500');
+                desc.textContent = "慢性的な疲労と可動域制限が見られます。";
+                desc.className = "text-sm font-medium text-slate-500";
+            } else {
+                btnAfter.classList.add('bg-white', 'shadow-sm', 'text-slate-700');
+                btnAfter.classList.remove('text-slate-500');
+                btnBefore.classList.remove('bg-white', 'shadow-sm', 'text-slate-700');
+                btnBefore.classList.add('text-slate-500');
+                desc.textContent = "可動域と回復機能が向上し、パフォーマンスが最大化されます。";
+                desc.className = "text-sm font-bold text-daybreak-gold animate-pulse";
+            }
+
+            // Update Chart Data
+            const currentData = diagnoses[appState.currentSymptomIndex];
+            const newData = state === 'before' ? currentData.chartDataBefore : currentData.chartDataAfter;
+            
+            appState.chartInstance.data.datasets[0].data = newData;
+            
+            // Adjust visual style for 'After' state
+            if (state === 'after') {
+                appState.chartInstance.data.datasets[0].backgroundColor = 'rgba(217, 119, 6, 0.2)'; // Gold
+                appState.chartInstance.data.datasets[0].borderColor = 'rgba(217, 119, 6, 1)';
+            } else {
+                appState.chartInstance.data.datasets[0].backgroundColor = 'rgba(15, 23, 42, 0.2)'; // Navy
+                appState.chartInstance.data.datasets[0].borderColor = 'rgba(15, 23, 42, 1)';
+            }
+            
+            appState.chartInstance.update();
+        }
+
+        // Copy Template Function
+        function copyTemplate() {
+            const copyText = document.getElementById("booking-template");
+            copyText.select();
+            copyText.setSelectionRange(0, 99999); 
+            navigator.clipboard.writeText(copyText.value).then(() => {
+                alert("予約テンプレートをコピーしました。");
+            });
+        }
+
+        // Smooth Scroll helper (if needed specifically)
+        function smoothScroll(id) {
+            const element = document.getElementById(id);
+            if(element) element.scrollIntoView({behavior: 'smooth'});
+        }
+
+        // --- 4. Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize Diagnosis
+            selectSymptom(0);
+
+            // Initialize Chart.js
+            const ctx = document.getElementById('valueRadarChart').getContext('2d');
+            
+            // Chart Configuration
+            const data = {
+                labels: ['可動域', '痛み軽減', '姿勢・軸', '睡眠の質', '疲労回復'],
+                datasets: [{
+                    label: 'コンディショニングスコア',
+                    data: diagnoses[0].chartDataBefore,
+                    fill: true,
+                    backgroundColor: 'rgba(15, 23, 42, 0.2)',
+                    borderColor: 'rgba(15, 23, 42, 1)',
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: 'rgb(255, 99, 132)'
+                }]
+            };
+
+            const config = {
+                type: 'radar',
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, // Critical for container responsiveness
+                    elements: {
+                        line: { borderWidth: 3 }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(0, 0, 0, 0.1)' },
+                            grid: { color: 'rgba(0, 0, 0, 0.05)' },
+                            pointLabels: {
+                                font: { size: 12, family: "'Noto Sans JP', sans-serif", weight: 'bold' },
+                                color: '#64748b'
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 100,
+                            ticks: { display: false } // Hide numbers for cleaner look
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: false } // Disable tooltips to focus on the big picture animation
+                    },
+                    animation: {
+                        duration: 1500,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            };
+
+            appState.chartInstance = new Chart(ctx, config);
+
+            // Sticky Nav styling on scroll
+            window.addEventListener('scroll', () => {
+                const nav = document.getElementById('navbar');
+                if (window.scrollY > 50) {
+                    nav.classList.add('shadow-md');
+                } else {
+                    nav.classList.remove('shadow-md');
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>
